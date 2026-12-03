@@ -15,10 +15,15 @@ const videoId = new URL(ep.youtube).searchParams.get('v');
 const minutes = Math.floor(ep.seconds / 60);
 const isoDuration = `PT${Math.floor(ep.seconds / 60)}M${ep.seconds % 60}S`;
 const pageUrl = new URL(url(`/episodes/${ep.slug}/`), Astro.site).href;
-const thumb = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+// An episode's own `image` (a root-relative path in public/) replaces the YouTube thumbnail
+// on the page, in the share preview and in the JSON-LD.
+const imageSrc = ep.image ? url(ep.image) : `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+const thumb = new URL(imageSrc, Astro.site).href;
 const sorted = [...episodes].sort((a, b) => a.number - b.number);
 const prev = sorted.find((e) => e.number === ep.number - 1);
 const next = sorted.find((e) => e.number === ep.number + 1);
+const languageName = site.languages[ep.language];
+if (!languageName) throw new Error(`${ep.slug}: language "${ep.language}" is not in the languages of site.json`);
 const published = new Date(ep.published).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const jsonLd = {
@@ -36,7 +41,7 @@ const jsonLd = {
       image: thumb,
       partOfSeries: { '@type': 'PodcastSeries', name: site.name, url: new URL(url('/'), Astro.site).href },
       associatedMedia: { '@type': 'MediaObject', contentUrl: ep.youtube },
-      actor: ep.people.map((p) => ({ '@type': 'Person', name: p.name, description: p.role })),
+      actor: ep.people.map((p) => ({ '@type': 'Person', name: p.name, ...(p.role && { description: p.role }) })),
     },
     {
       '@type': 'VideoObject',
@@ -54,7 +59,7 @@ const jsonLd = {
 ---
 <Base
   title={`${pad(ep.number)}: ${ep.title}`}
-  description={`Episode ${ep.number} of the ${site.name}, in Greek: ${ep.description}`.slice(0, 300)}
+  description={`Episode ${ep.number} of the ${site.name}, in ${languageName}: ${ep.description}`.slice(0, 300)}
   image={thumb}
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
@@ -62,11 +67,11 @@ const jsonLd = {
   <article class="episode container">
     <p class="mono cyan">{pad(ep.number)} · {ep.topic}</p>
     <h1>{ep.title}</h1>
-    <p class="episode-meta mono">{published} · {minutes} min · In Greek</p>
+    <p class="episode-meta mono">{published} · {minutes} min · In {languageName}</p>
 
     <!-- The YouTube player loads only when the visitor presses play, so the page stays fast. -->
     <a class="episode-video" href={ep.youtube} target="_blank" rel="noopener" data-video={videoId} aria-label={`Play episode ${ep.number}: ${ep.title}`}>
-      <img src={thumb} alt="" width="480" height="360" />
+      <img src={imageSrc} alt="" width={ep.image ? 1280 : 480} height={ep.image ? 720 : 360} />
       <span class="play-button" aria-hidden="true"><Icon name="youtube" size={64} /></span>
     </a>
 
@@ -83,7 +88,7 @@ const jsonLd = {
       <section>
         <h2>On the mic</h2>
         <ul class="episode-people">
-          {ep.people.map((p) => <li><strong>{p.name}</strong><span>{p.role}</span></li>)}
+          {ep.people.map((p) => <li><strong>{p.name}</strong>{p.role && <span>{p.role}</span>}</li>)}
         </ul>
       </section>
     </div>
