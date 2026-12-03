@@ -23,8 +23,21 @@ npm run dev            # http://localhost:4321
 
 Common edits:
 
-- **New episode:** add an entry at the top of `src/data/episodes.json`. The highest `number` becomes `HEAD`.
-  An episode with a `branch` label is drawn as an orange branch that merges back into main; without one it sits on the main line. `guests` or `note` is the line under the title, and `youtube` / `spotify` are the Watch and Listen links.
+- **New episode:** copy the entry at the top of `src/data/episodes.json`, paste it above, and change every field:
+  - `number`: one more than the last episode. The highest `number` becomes `HEAD`, and each episode page links to the previous and next number, so don't skip numbers.
+  - `title` and `slug`. The slug is the episode number and the title in lower case with dashes, like `004-my-episode-title`. The episode page is at `/episodes/<slug>/`, so don't change the slug once the episode is out.
+  - `guests` or `note`: the line under the title. If both are set, `guests` is shown.
+  - `branch` (optional): an episode with a `branch` label is drawn as an orange branch that merges back into main; without one it sits on the main line. The `HEAD` episode is always drawn on main.
+  - `topic`: see below.
+  - `date` and `duration`: what the episode list shows, like `7 Oct 2026` and `45 min`.
+  - `published` and `seconds`: the same date as `2026-10-07` and the exact length in seconds. The episode page and search engines use these, so keep them in step with `date` and `duration`.
+  - `youtube`: the full `https://www.youtube.com/watch?v=...` link. The episode page takes the video from it, so a `youtu.be` short link won't work.
+  - `spotify`: the Spotify episode link.
+  - `language`: `el` for Greek. The episode page says "In Greek" whatever this is set to.
+  - `description`: a few sentences for the episode page and search results.
+  - `people`: everyone on the mic, each with a `name` and a `role`. The build fails without it.
+
+  Before you push, run `npm run build`, then open the new episode in `npm run dev` and check the list entry and its page. The build only catches some mistakes, like a missing `people`.
 - **Topic filter:** `topic` must be one of the `topics` in `src/data/site.json`.
 - **Suggest a topic:** the form opens a prefilled issue on the repository set in `repo` in `src/data/site.json`.
 - **Channels:** the links and their order are in `channels` in `src/data/site.json`. The one marked `primary` is the highlighted button. Icon shapes are in `src/data/icons.json`.
