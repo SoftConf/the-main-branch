@@ -33,9 +33,10 @@ Common edits:
   - `published` and `seconds`: the same date as `2026-10-07` and the exact length in seconds. The episode page and search engines use these, so keep them in step with `date` and `duration`.
   - `youtube`: the full `https://www.youtube.com/watch?v=...` link. The episode page takes the video from it, so a `youtu.be` short link won't work.
   - `spotify`: the Spotify episode link.
-  - `language`: `el` for Greek. The episode page says "In Greek" whatever this is set to.
+  - `image` (optional): the episode's cover, saved in `public/images/episodes/` and written as `/images/episodes/004.jpg`. Use a 16:9 JPEG or PNG; other shapes are cropped to 16:9 on the page. It replaces the YouTube thumbnail on the episode page and in link previews. Without it the page uses the YouTube thumbnail.
+  - `language`: `el` for Greek, `en` for English. The episode page shows the name from `languages` in `src/data/site.json`; add a language there before using it.
   - `description`: a few sentences for the episode page and search results.
-  - `people`: everyone on the mic, each with a `name` and a `role`. The build fails without it.
+  - `people`: everyone on the mic, each with a `name` and, if you want one shown under the name, a `role`. The build fails without it.
 
   Before you push, run `npm run check` and `npm run build`, then open the new episode in `npm run dev` and check the list entry and its page. `npm run check` catches missing or mismatched fields, and every pull request runs both, but still look at the page: some mistakes only show there or in its metadata, as "undefined", "NaN" or "Invalid Date".
 - **Topic filter:** `topic` must be one of the `topics` in `src/data/site.json`, spelled exactly the same, or no filter button selects the episode.

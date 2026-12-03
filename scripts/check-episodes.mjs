@@ -28,7 +28,9 @@ function readJson(path) {
 }
 
 const episodes = readJson(episodesPath);
-const topics = readJson(sitePath).topics ?? [];
+const site = readJson(sitePath);
+const topics = site.topics ?? [];
+const languages = site.languages ?? {};
 
 if (!Array.isArray(episodes) || episodes.length === 0) {
   console.error(`${episodesPath}: expected a non-empty list of episodes`);
@@ -64,7 +66,9 @@ function checkEpisode(ep, index) {
     fail('"people" must list everyone on the mic');
   } else {
     ep.people.forEach((p, i) => {
-      if (!isText(p?.name) || !isText(p?.role)) fail(`people[${i}] needs both a "name" and a "role"`);
+      if (!isText(p?.name)) fail(`people[${i}] needs a "name"`);
+      // `role` is optional: the page leaves the line under the name out when it is missing.
+      if (p && 'role' in p && !isText(p.role)) fail(`people[${i}] has an empty "role": delete it if there is none`);
     });
   }
 
@@ -126,9 +130,9 @@ function checkEpisode(ep, index) {
     }
   }
 
-  // The episode page and its meta description say "In Greek" whatever `language` is.
-  if (isText(ep.language) && ep.language !== 'el') {
-    fail(`"language" is "${ep.language}", but the episode page always says "In Greek": change the template first`);
+  // The episode page and its meta description name the language from `languages` in site.json.
+  if (isText(ep.language) && !isText(languages[ep.language])) {
+    fail(`"language" "${ep.language}" is not one of the languages in site.json (${Object.keys(languages).join(', ')})`);
   }
 
   if ('image' in ep) {

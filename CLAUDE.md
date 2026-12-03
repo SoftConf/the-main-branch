@@ -71,8 +71,9 @@ the page.
 - **Date and length are stored twice.** The homepage shows the display strings `date` ("7 Oct 2026")
   and `duration` ("45 min"). The episode page and its JSON-LD use `published` (ISO date) and `seconds`.
   Change both pairs together.
-- **`people`** (`name`, `role`) and **`description`** are required: the episode page and its JSON-LD
-  use them, and a missing `people` fails the build.
+- **`people`** and **`description`** are required: the episode page and its JSON-LD use them, and a
+  missing `people` fails the build. Each person needs a `name`; `role` is optional and left out of the
+  page when missing.
 - **`slug`** is `NNN-kebab-case-title` (`003-from-junior-to-staff-principal-engineer-in-skg`); it is the
   URL `/episodes/<slug>/`. Changing a published slug breaks links to it.
 - **`number`** orders everything. The highest is drawn as `HEAD`, and the episode pages link to
@@ -82,9 +83,9 @@ the page.
   optional and draws the orange branch that merges back into main; it is ignored on the `HEAD` episode,
   and its label is only shown next to `guests`, not `note`. When copying an entry, delete `guests`,
   `note` or `branch` if they don't apply, or the old values still show.
-- **"In Greek" is hard-coded** in the episode page text and its meta description, while `language` feeds
-  only the JSON-LD. An episode in another language needs that template changed. `<html lang="en">` in
-  `Base.astro` is hard-coded too (the site's own text is English).
+- **`language`** (`el`, `en`) must be a key of `languages` in `src/data/site.json`: the episode page
+  and its meta description show that name ("In Greek"), and the JSON-LD uses the code. `<html lang="en">`
+  in `Base.astro` is hard-coded (the site's own text is English).
 
 ## Site-wide rules
 

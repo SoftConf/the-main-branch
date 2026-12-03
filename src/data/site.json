@@ -25,6 +25,7 @@
     { "label": "Suggest a topic", "href": "/#suggest" }
   ],
   "topics": ["Careers", "Ecosystem", "Community"],
+  "languages": { "el": "Greek", "en": "English" },
   "conferences": [
     {
       "remote": "origin/athens",
