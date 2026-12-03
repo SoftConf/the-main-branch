@@ -13,16 +13,17 @@ change the site safely.
 ```sh
 npm ci             # after every pull: a stale node_modules makes the build fail on missing modules
 npm run dev        # http://localhost:4321
-npm run build      # into dist/; the only automated check there is
+npm run check      # checks src/data/episodes.json against the rules below
+npm run build      # into dist/
 npm run preview    # serve dist/
 ```
 
-There are no tests, no linter and no PR build workflow. A change is verified by `npm run build` passing
+There are no tests and no linter. A change is verified by `npm run check` and `npm run build` passing
 and by looking at the affected pages in `npm run dev` (the `dev` preview server in
 `.claude/launch.json`), at desktop and phone width (about 375 px).
 
-There is no `.nvmrc`. The deploy workflow uses Node 22, and Astro 7 needs Node 22.23.4 or newer
-(`engines` in its `package.json`).
+`.nvmrc` pins Node 22 for local work and both workflows. `engines` in `package.json` asks for 22.23.4 or
+newer, which Astro 7 needs.
 
 ## Workflow
 
@@ -32,8 +33,13 @@ There is no `.nvmrc`. The deploy workflow uses Node 22, and Astro 7 needs Node 2
   common forms of a push to `main` and of a force push. They are prefix matches, so a bare `git push`
   while on `main`, `git push -u origin main`, another remote, or a force flag after the branch name all get
   through. Check the current branch before any push.
-- The only workflow is `.github/workflows/deploy.yml`, which runs on pushes to `main` (and by hand). It
-  builds with `SITE` and `BASE` taken from the GitHub Pages settings.
+- `.github/workflows/pr-build.yml` runs `npm run check` and `npm run build` on every pull request to
+  `main`. `.github/workflows/deploy.yml` runs on pushes to `main` (and by hand): it runs the same check,
+  so bad episode data stops a deploy, then builds with `SITE` and `BASE` taken from the GitHub Pages
+  settings.
+- `npm run check` (`scripts/check-episodes.mjs`, no dependencies) enforces the episode rules below. When
+  you add a field to an episode or change a rule, update the script too: it fails on fields it does not
+  know.
 - Commit and PR titles are short imperative sentences ("Add a page for every episode").
 - `.claude/settings.json` (shared permissions) and `.claude/launch.json` are committed; personal
   overrides go in `.claude/settings.local.json`, which is gitignored, as are local drafts such as
@@ -56,7 +62,8 @@ See the table in `README.md`. In addition:
 
 The README's "New episode" steps list every field of an entry in `src/data/episodes.json`. These are the
 ones that are easy to get wrong. A missing field mostly does not fail the build: the page or its metadata shows
-"undefined", "NaN" or "Invalid Date" instead, so look at the page.
+"undefined", "NaN" or "Invalid Date" instead. `npm run check` catches each rule below, but still look at
+the page.
 
 - **`youtube` must be a `https://www.youtube.com/watch?v=...` URL.** The episode page reads the `v`
   parameter for the thumbnail and the embedded player; a `youtu.be` short link builds but gives no video

@@ -37,7 +37,7 @@ Common edits:
   - `description`: a few sentences for the episode page and search results.
   - `people`: everyone on the mic, each with a `name` and a `role`. The build fails without it.
 
-  Before you push, run `npm run build`, then open the new episode in `npm run dev` and check the list entry and its page. The build fails on a missing `people` or `youtube`, but most other mistakes only show on the page or in its metadata, as "undefined", "NaN" or "Invalid Date".
+  Before you push, run `npm run check` and `npm run build`, then open the new episode in `npm run dev` and check the list entry and its page. `npm run check` catches missing or mismatched fields, and every pull request runs both, but still look at the page: some mistakes only show there or in its metadata, as "undefined", "NaN" or "Invalid Date".
 - **Topic filter:** `topic` must be one of the `topics` in `src/data/site.json`, spelled exactly the same, or no filter button selects the episode.
 - **Suggest a topic:** the form opens a prefilled issue on the repository set in `repo` in `src/data/site.json`.
 - **Channels:** the links and their order are in `channels` in `src/data/site.json`. The one marked `primary` is the highlighted button. Icon shapes are in `src/data/icons.json`.
