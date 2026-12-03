@@ -4,14 +4,17 @@
 //
 // Usage: node scripts/check-episodes.mjs [episodes.json] [site.json]
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const episodesPath = process.argv[2] ?? 'src/data/episodes.json';
-const sitePath = process.argv[3] ?? 'src/data/site.json';
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+const episodesPath = process.argv[2] ? resolve(process.argv[2]) : join(root, 'src/data/episodes.json');
+const sitePath = process.argv[3] ? resolve(process.argv[3]) : join(root, 'src/data/site.json');
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const REQUIRED_TEXT = ['title', 'slug', 'topic', 'date', 'duration', 'youtube', 'spotify', 'published', 'language', 'description'];
-const ALLOWED = new Set([...REQUIRED_TEXT, 'number', 'seconds', 'people', 'guests', 'note', 'branch', 'image']);
+const REQUIRED_TEXT = ['title', 'slug', 'topic', 'date', 'duration', 'youtube', 'published', 'language', 'description'];
+const ALLOWED = new Set([...REQUIRED_TEXT, 'spotify', 'number', 'seconds', 'people', 'guests', 'note', 'branch', 'image']);
 
 const errors = [];
 
@@ -35,6 +38,10 @@ if (!Array.isArray(episodes) || episodes.length === 0) {
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
 
 function checkEpisode(ep, index) {
+  if (ep === null || typeof ep !== 'object' || Array.isArray(ep)) {
+    errors.push(`entry at position ${index + 1} is not an episode object`);
+    return;
+  }
   const name = isText(ep.slug) ? ep.slug : `episode at position ${index + 1}`;
   const fail = (msg) => errors.push(`${name}: ${msg}`);
 
@@ -83,7 +90,8 @@ function checkEpisode(ep, index) {
     }
   }
 
-  if (isText(ep.spotify) && !ep.spotify.startsWith('https://open.spotify.com/episode/')) {
+  // `spotify` is optional: the Listen links only show when it is set.
+  if ('spotify' in ep && !(isText(ep.spotify) && ep.spotify.startsWith('https://open.spotify.com/episode/'))) {
     fail('"spotify" must be an https://open.spotify.com/episode/... link');
   }
 
@@ -108,12 +116,12 @@ function checkEpisode(ep, index) {
     }
   }
 
-  // `duration` (display, whole minutes) and `seconds` describe the same length.
+  // `duration` is shown on the homepage, Math.floor(seconds / 60) on the episode page.
   if (isText(ep.duration)) {
     const m = /^(\d+) min$/.exec(ep.duration);
     if (!m) {
       fail(`"duration" "${ep.duration}" must look like 45 min`);
-    } else if (Number.isInteger(ep.seconds) && Math.abs(+m[1] - ep.seconds / 60) >= 1) {
+    } else if (Number.isInteger(ep.seconds) && +m[1] !== Math.floor(ep.seconds / 60)) {
       fail(`"duration" is ${ep.duration} but "seconds" is ${ep.seconds} (${(ep.seconds / 60).toFixed(1)} min)`);
     }
   }
@@ -126,7 +134,7 @@ function checkEpisode(ep, index) {
   if ('image' in ep) {
     if (!isText(ep.image) || !ep.image.startsWith('/images/')) {
       fail('"image" must be a root-relative path like /images/episodes/004.jpg');
-    } else if (!existsSync(join('public', ep.image))) {
+    } else if (!existsSync(join(root, 'public', ep.image))) {
       fail(`"image" ${ep.image} is not in public/`);
     }
   }
@@ -135,7 +143,7 @@ function checkEpisode(ep, index) {
 episodes.forEach(checkEpisode);
 
 // Numbers order everything and the episode pages link to number - 1 and number + 1.
-const numbers = episodes.map((e) => e.number).filter(Number.isInteger);
+const numbers = episodes.map((e) => e?.number).filter(Number.isInteger);
 const seen = new Set();
 for (const n of numbers) {
   if (seen.has(n)) errors.push(`episode number ${n} is used more than once`);
@@ -146,7 +154,7 @@ for (let n = 1; n <= Math.max(...numbers); n++) {
 }
 
 const slugs = new Set();
-for (const s of episodes.map((e) => e.slug).filter(isText)) {
+for (const s of episodes.map((e) => e?.slug).filter(isText)) {
   if (slugs.has(s)) errors.push(`slug ${s} is used more than once`);
   slugs.add(s);
 }
