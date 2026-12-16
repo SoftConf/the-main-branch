@@ -1,5 +1,29 @@
 [
   {
+    "number": 5,
+    "title": "Jennifer Looper",
+    "slug": "005-jennifer-looper",
+    "guests": "Jennifer Looper",
+    "branch": "guest/looper",
+    "topic": "Careers",
+    "date": "17 Dec 2026",
+    "duration": "31 min",
+    "youtube": "https://www.youtube.com/watch?v=PaMWPGry3H8",
+    "published": "2026-12-17",
+    "seconds": 1912,
+    "language": "en",
+    "description": "In episode 5 of Main Branch, recorded at Voxxed Days Thessaloniki 2026, Jennifer Looper talks about her journey from medieval French literature to tech education, building ethical and local AI, the value of craftsmanship and deep mastery, and empowering women to build AI systems through Her AI Studio.",
+    "people": [
+      {
+        "name": "Mark Hazell",
+        "role": "Guest host"
+      },
+      {
+        "name": "Jennifer Looper"
+      }
+    ]
+  },
+  {
     "number": 4,
     "title": "Open Discussion with Heinz and Venkat",
     "slug": "004-open-discussion-with-heinz-and-venkat",
