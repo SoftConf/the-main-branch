@@ -14,9 +14,9 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
-    "@fontsource/barlow": "^5.2.0",
-    "@fontsource/barlow-semi-condensed": "^5.2.0",
-    "@fontsource/jetbrains-mono": "^5.2.0",
+    "@fontsource/barlow": "^6.0.0",
+    "@fontsource/barlow-semi-condensed": "^6.0.0",
+    "@fontsource/jetbrains-mono": "^6.0.0",
     "astro": "^7.4.12"
   }
 }
